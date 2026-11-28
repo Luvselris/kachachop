@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin ♡ kachachop</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-top: #fff9fa;
+      --bg-bottom: #ffeef2;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --soft-red: #fff0f4;
+      --border-red: #ffd6e0;
+      --dashed-pink: #ff9ab2;
+      --primary-red: #e63956;
+      --primary-red-soft: #ff6b85;
+      --pastel-red-star: #ff758f;
+      --text-black: #221c1e;
+      --text-muted: #8b7479;
+      --btn-gradient: linear-gradient(135deg, #ff6b85 0%, #e11d48 100%);
+      --glow-shadow: 0 12px 30px rgba(230, 57, 86, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, var(--bg-top) 0%, #ffffff 55%, var(--bg-bottom) 100%);
+      color: var(--text-black);
+      min-height: 100vh;
+      padding: 22px 14px 90px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 20px 18px;
+      box-shadow: var(--glow-shadow);
+      border: 1.5px solid var(--border-red);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-red);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input-box, .textarea-box {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border-red);
+      background: #ffffff;
+      color: var(--text-black);
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 11px;
+    }
+
+    .input-box:focus, .textarea-box:focus {
+      border-color: var(--primary-red-soft);
+    }
+
+    .textarea-box {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .preview-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 10px;
+      border: 2.5px solid var(--border-red);
+      background: #ffffff;
+    }
+
+    .btn-red {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      border: none;
+      background: var(--btn-gradient);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.25);
+    }
+
+    .btn-red:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 1.5px solid var(--border-red);
+      color: var(--primary-red);
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: var(--soft-red);
+      border: 1px solid var(--border-red);
+      color: var(--primary-red);
+      padding: 5px 11px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .link-box-item {
+      background: #fff9fb;
+      border: 1.5px dashed var(--dashed-pink);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .review-row {
+      background: #ffffff;
+      border: 1.5px solid var(--border-red);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- หน้าล็อกอิน -->
+    <div class="card" id="loginCard">
+      <h1 style="text-align:center; color:var(--primary-red); font-size:20px; margin-bottom:6px;">Admin Login ♡ kachachop</h1>
+      <p style="text-align:center; color:var(--text-muted); font-size:12.5px; margin-bottom:16px;">เข้าสู่ระบบจัดการร้าน</p>
+
+      <form onsubmit="handleLogin(event)">
+        <label class="field-label">อีเมล</label>
+        <input type="email" id="loginEmail" class="input-box" placeholder="slupsiocsxz@gmail.com" required>
+
+        <label class="field-label">รหัสผ่าน</label>
+        <input type="password" id="loginPass" class="input-box" placeholder="••••••••••••" required>
+
+        <button type="submit" class="btn-red">เข้าสู่ระบบ</button>
+        <p id="loginErr" style="color:var(--primary-red); font-size:12.5px; text-align:center; margin-top:10px; display:none;">อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ</p>
+      </form>
+    </div>
+
+    <!-- หน้าแดชบอร์ด -->
+    <div id="dashboardCard" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding:0 4px;">
+        <div style="font-size:17px; font-weight:700; color:var(--primary-red);">Dashboard ♡ kachachop</div>
+        <button type="button" class="btn-outline" onclick="handleLogout()">ออกระบบ</button>
+      </div>
+
+      <!-- โปรไฟล์ ชื่อร้าน ไบโอ เพลง -->
+      <div class="card">
+        <div class="card-title"><span>โปรไฟล์ ชื่อร้าน ไบโอ & เพลง</span></div>
+
+        <img id="profilePreview" class="preview-avatar" src="https://file.garden/asG8Gt-rqWIpi3II/IMG_5528.jpeg" alt="">
+
+        <label class="field-label">ลิงก์รูปโปรไฟล์</label>
+        <input type="text" id="profileUrlInput" class="input-box" oninput="document.getElementById('profilePreview').src = this.value">
+
+        <label class="field-label">หรือเลือกรูปโปรไฟล์จากเครื่อง</label>
+        <input type="file" accept="image/*" class="input-box" onchange="pickProfileFile(event)">
+
+        <label class="field-label">ชื่อร้าน</label>
+        <input type="text" id="shopNameInput" class="input-box" placeholder="kachachop">
+
+        <label class="field-label">ไบโอ</label>
+        <input type="text" id="bioInput" class="input-box" placeholder="welcome to kachachop">
+
+        <label class="field-label">ลิงก์เพลง (ใส่ลิงก์ YouTube หรือลิงก์ไฟล์เสียงตรงได้)</label>
+        <input type="text" id="musicUrlInput" class="input-box" placeholder="https://youtu.be/mZ2BueFde9A?si=jVIqf8mxiPMPVG8K">
+      </div>
+
+      <!-- คอนแทคหน้าหลัก: เพิ่ม-ลบเอง -->
+      <div class="card">
+        <div class="card-title">
+          <span>คอนแทคหน้าหลัก</span>
+          <button type="button" class="btn-outline" onclick="addHomeContact()">+ เพิ่ม</button>
+        </div>
+        <div id="homeContactsList"></div>
+      </div>
+
+      <!-- หน้าคอนแทค: ข้อความในกรอบปะสีชมพู & ลิงก์ เพิ่ม-ลบเอง -->
+      <div class="card">
+        <div class="card-title">
+          <span>หน้าช่องคอนแทค</span>
+          <button type="button" class="btn-outline" onclick="addContactLink()">+ เพิ่มลิงก์</button>
+        </div>
+        <label class="field-label">ข้อความในกรอบปะสีชมพู (ว่างไว้ได้)</label>
+        <textarea id="contactDashedInput" class="textarea-box" style="min-height:72px;" placeholder="พิมพ์ข้อความในกรอบปะสีชมพู..."></textarea>
+        <div id="contactLinksList"></div>
+      </div>
+
+      <!-- หน้าดีเทล: เขียนเองในระบบหลังบ้าน -->
+      <div class="card">
+        <div class="card-title"><span>หน้าช่อง details ♡</span></div>
+        <label class="field-label">เขียนรายละเอียดหน้า details ♡</label>
+        <textarea id="detailsInput" class="textarea-box" placeholder="เขียนรายละเอียดที่ต้องการได้เลยค่ะ..."></textarea>
+      </div>
+
+      <button type="button" class="btn-red" id="saveAllBtn" style="margin-bottom:20px;" onclick="saveConfig()">
+        บันทึกการเปลี่ยนแปลงทั้งหมด ♡
+      </button>
+
+      <!-- จัดการรีวิวลูกค้า -->
+      <div class="card">
+        <div class="card-title"><span>รีวิวจากลูกค้า (ลบได้)</span></div>
+        <div id="reviewsAdminList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const AUTH_EMAIL = "slupsiocsxz@gmail.com";
+    const AUTH_PASS = "namnamlnzwa77";
+    const DB_DOC = ["kachachop_site", "config"];
+    const REVIEW_COL = "kachachop_reviews";
+    const DEFAULT_MUSIC = "https://youtu.be/mZ2BueFde9A?si=jVIqf8mxiPMPVG8K";
+
+    const DEFAULTS = {
+      profileImg: "https://file.garden/asG8Gt-rqWIpi3II/IMG_5528.jpeg",
+      shopName: "kachachop",
+      bioText: "welcome to kachachop",
+      homeContacts: [],
+      contactDashedText: "",
+      contactLinks: [],
+      detailsText: "",
+      musicUrl: DEFAULT_MUSIC
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let homeContacts = [];
+    let contactLinks = [];
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const em = document.getElementById("loginEmail").value.trim();
+      const pw = document.getElementById("loginPass").value.trim();
+      if (em.toLowerCase() === AUTH_EMAIL.toLowerCase() && pw === AUTH_PASS) {
+        document.getElementById("loginErr").style.display = "none";
+        openDashboard();
+      } else {
+        document.getElementById("loginErr").style.display = "block";
+      }
+    }
+
+    function handleLogout() {
+      document.getElementById("dashboardCard").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    }
+
+    async function openDashboard() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("dashboardCard").classList.remove("hidden");
+
+      let cfg = { ...DEFAULTS };
+      try {
+        const snap = await db.collection(DB_DOC[0]).doc(DB_DOC[1]).get();
+        if (snap.exists) cfg = { ...cfg, ...snap.data() };
+      } catch (e) {}
+
+      document.getElementById("profileUrlInput").value = cfg.profileImg || DEFAULTS.profileImg;
+      document.getElementById("profilePreview").src = cfg.profileImg || DEFAULTS.profileImg;
+      document.getElementById("shopNameInput").value = cfg.shopName || "kachachop";
+      document.getElementById("bioInput").value = cfg.bioText || "welcome to kachachop";
+      document.getElementById("musicUrlInput").value = cfg.musicUrl || DEFAULT_MUSIC;
+      document.getElementById("contactDashedInput").value = cfg.contactDashedText || "";
+      document.getElementById("detailsInput").value = cfg.detailsText || "";
+
+      homeContacts = Array.isArray(cfg.homeContacts) ? cfg.homeContacts.map(x => ({ ...x })) : [];
+      contactLinks = Array.isArray(cfg.contactLinks) ? cfg.contactLinks.map(x => ({ ...x })) : [];
+
+      renderHomeContacts();
+      renderContactLinks();
+      listenReviewsAdmin();
+    }
+
+    function renderHomeContacts() {
+      const box = document.getElementById("homeContactsList");
+      if (!homeContacts.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:8px;">ยังไม่มีคอนแทคหน้าหลัก กด "+ เพิ่ม" ได้เลยค่ะ</div>`;
+        return;
+      }
+      box.innerHTML = homeContacts.map((item, idx) => `
+        <div class="link-box-item">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12px; font-weight:700; color:var(--primary-red);">รายการที่ ${idx + 1}</span>
+            <button type="button" class="btn-del" onclick="removeHomeContact(${idx})">ลบ</button>
+          </div>
+          <input type="text" class="input-box" style="margin-bottom:6px;" placeholder="ชื่อปุ่ม" value="${escapeAttr(item.title)}" oninput="homeContacts[${idx}].title = this.value">
+          <input type="text" class="input-box" style="margin-bottom:6px;" placeholder="ข้อความด้านขวา (เช่น click to chat)" value="${escapeAttr(item.subText || 'click to open')}" oninput="homeContacts[${idx}].subText = this.value">
+          <input type="url" class="input-box" style="margin-bottom:0;" placeholder="ลิงก์ https://..." value="${escapeAttr(item.url)}" oninput="homeContacts[${idx}].url = this.value">
+        </div>
+      `).join("");
+    }
+
+    function addHomeContact() {
+      homeContacts.push({ title: "", subText: "click to open", url: "" });
+      renderHomeContacts();
+    }
+
+    function removeHomeContact(idx) {
+      homeContacts.splice(idx, 1);
+      renderHomeContacts();
+    }
+
+    function renderContactLinks() {
+      const box = document.getElementById("contactLinksList");
+      if (!contactLinks.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:8px;">ยังไม่มีลิงก์ในหน้าคอนแทค กด "+ เพิ่มลิงก์" ได้เลยค่ะ</div>`;
+        return;
+      }
+      box.innerHTML = contactLinks.map((item, idx) => `
+        <div class="link-box-item">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12px; font-weight:700; color:var(--primary-red);">ลิงก์ที่ ${idx + 1}</span>
+            <button type="button" class="btn-del" onclick="removeContactLink(${idx})">ลบ</button>
+          </div>
+          <input type="text" class="input-box" style="margin-bottom:6px;" placeholder="ชื่อช่องทาง (เช่น Line official)" value="${escapeAttr(item.title)}" oninput="contactLinks[${idx}].title = this.value">
+          <input type="text" class="input-box" style="margin-bottom:6px;" placeholder="ข้อความด้านขวา (เช่น @id)" value="${escapeAttr(item.subText || 'click to view')}" oninput="contactLinks[${idx}].subText = this.value">
+          <input type="url" class="input-box" style="margin-bottom:0;" placeholder="ลิงก์ https://..." value="${escapeAttr(item.url)}" oninput="contactLinks[${idx}].url = this.value">
+        </div>
+      `).join("");
+    }
+
+    function addContactLink() {
+      contactLinks.push({ title: "", subText: "click to view", url: "" });
+      renderContactLinks();
+    }
+
+    function removeContactLink(idx) {
+      contactLinks.splice(idx, 1);
+      renderContactLinks();
+    }
+
+    function pickProfileFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const maxSide = 640;
+          let w = img.naturalWidth || 400;
+          let h = img.naturalHeight || 400;
+          if (Math.max(w, h) > maxSide) {
+            if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          c.width = w;
+          c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL("image/jpeg", 0.8);
+          document.getElementById("profileUrlInput").value = dataUrl;
+          document.getElementById("profilePreview").src = dataUrl;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveConfig() {
+      const btn = document.getElementById("saveAllBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+
+      const payload = {
+        profileImg: document.getElementById("profileUrlInput").value.trim() || DEFAULTS.profileImg,
+        shopName: document.getElementById("shopNameInput").value.trim() || "kachachop",
+        bioText: document.getElementById("bioInput").value,
+        musicUrl: document.getElementById("musicUrlInput").value.trim() || DEFAULT_MUSIC,
+        homeContacts: homeContacts.filter(x => (x.title && x.title.trim()) || (x.url && x.url.trim())),
+        contactDashedText: document.getElementById("contactDashedInput").value,
+        contactLinks: contactLinks.filter(x => (x.title && x.title.trim()) || (x.url && x.url.trim())),
+        detailsText: document.getElementById("detailsInput").value,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        await db.collection(DB_DOC[0]).doc(DB_DOC[1]).set(payload, { merge: true });
+        alert("บันทึกเรียบร้อยแล้วค่ะ ♡");
+      } catch (err) {
+        alert("บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้งค่ะ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกการเปลี่ยนแปลงทั้งหมด ♡";
+      }
+    }
+
+    function listenReviewsAdmin() {
+      db.collection(REVIEW_COL)
+        .orderBy("createdAt", "desc")
+        .onSnapshot(snap => {
+          const box = document.getElementById("reviewsAdminList");
+          if (snap.empty) {
+            box.innerHTML = `<div style="text-align:center; font-size:12.5px; color:var(--text-muted); padding:10px;">ยังไม่มีรีวิว</div>`;
+            return;
+          }
+          box.innerHTML = snap.docs.map(doc => {
+            const d = doc.data();
+            return `
+              <div class="review-row">
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:700; font-size:13px;">${escapeAttr(d.name)} (${"★".repeat(Number(d.stars) || 5)})</div>
+                  <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeAttr(d.feedback)}</div>
+                </div>
+                <button type="button" class="btn-del" onclick="deleteReview('${doc.id}')">ลบ</button>
+              </div>
+            `;
+          }).join("");
+        });
+    }
+
+    async function deleteReview(docId) {
+      if (!confirm("ต้องการลบรีวิวนี้ใช่ไหมคะ?")) return;
+      await db.collection(REVIEW_COL).doc(docId).delete();
+    }
+  </script>
+</body>
+</html>
