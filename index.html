@@ -486,25 +486,12 @@
       color: var(--text-muted);
       margin-top: 22px;
     }
-
-    .yt-hidden-holder {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-      bottom: 0;
-      right: 0;
-    }
   </style>
 </head>
 <body>
 
-  <!-- เพลงแบบไฟล์เสียงตรง -->
-  <audio id="bgMusic" loop preload="auto" playsinline></audio>
-
-  <!-- ตัวเล่นสำรองเมื่อตั้งลิงก์ YouTube -->
-  <div class="yt-hidden-holder" id="ytAudioHolder"></div>
+  <!-- เพลงพื้นหลัง (วนลูปอัตโนมัติเมื่อแตะหน้าจอ) -->
+  <audio id="bgMusic" loop preload="auto" playsinline src="https://www.dropbox.com/scl/fi/y6clo5nugadmpckmpnrcx/Scorpions-Wind-Of-Change-Lyrics.mp3?rlkey=fpn244epdhc83i08slhxdo51i&st=eqn0pbt3&raw=1"></audio>
 
   <!-- ลูกเล่นดาวและเกล็ดหิมะฟุ้งๆ สีขาวแดงพาสเทล ลอยขึ้น -->
   <div class="fx-layer" id="fxLayer"></div>
@@ -622,7 +609,7 @@
   <script>
     const DB_DOC = ["kachachop_site", "config"];
     const REVIEW_COL = "kachachop_reviews";
-    const DEFAULT_MUSIC_LINK = "https://youtu.be/mZ2BueFde9A?si=jVIqf8mxiPMPVG8K";
+    const DEFAULT_MUSIC_LINK = "https://www.dropbox.com/scl/fi/y6clo5nugadmpckmpnrcx/Scorpions-Wind-Of-Change-Lyrics.mp3?rlkey=fpn244epdhc83i08slhxdo51i&st=eqn0pbt3&raw=1";
 
     const DEFAULTS = {
       profileImg: "https://file.garden/asG8Gt-rqWIpi3II/IMG_5528.jpeg",
@@ -693,101 +680,51 @@
       `).join("");
     }
 
-    // ระบบเพลง: รองรับทั้งไฟล์เสียงตรง (.mp3 ฯลฯ) และลิงก์ YouTube
+    // ระบบเพลงพื้นหลัง
     const bgMusic = document.getElementById("bgMusic");
-    const ytHolder = document.getElementById("ytAudioHolder");
     const musicChip = document.getElementById("musicChip");
-    let currentMusicRaw = "";
-    let currentYtId = "";
-    let isPlayingState = false;
     let userPaused = false;
 
-    function extractYouTubeId(url) {
-      const m = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : "";
+    function normalizeAudioUrl(url) {
+      let u = String(url || "").trim();
+      if (!u) return DEFAULT_MUSIC_LINK;
+      if (u.includes("dropbox.com")) {
+        u = u.replace("dl=0", "raw=1");
+        if (!u.includes("raw=1")) {
+          u += (u.includes("?") ? "&" : "?") + "raw=1";
+        }
+      }
+      return u;
     }
 
     function refreshMusicChip() {
-      musicChip.textContent = isPlayingState ? "♪ เล่นอยู่" : "✦ เพลง";
+      musicChip.textContent = (bgMusic && !bgMusic.paused) ? "♪ เล่นอยู่" : "✦ เพลง";
     }
 
-    function setupMusicSource(rawUrl) {
-      const clean = (rawUrl || DEFAULT_MUSIC_LINK).trim();
-      if (clean === currentMusicRaw) return;
-      currentMusicRaw = clean;
-
-      const ytId = extractYouTubeId(clean);
-      if (ytId) {
-        currentYtId = ytId;
-        bgMusic.pause();
-        bgMusic.removeAttribute("src");
-        ytHolder.innerHTML = `<iframe id="ytFramePlayer" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=0&loop=1&playlist=${ytId}"></iframe>`;
-        isPlayingState = false;
-        refreshMusicChip();
-      } else {
-        currentYtId = "";
-        ytHolder.innerHTML = "";
-        bgMusic.src = clean;
-        bgMusic.load();
-        isPlayingState = false;
-        refreshMusicChip();
-      }
-    }
-
-    bgMusic.addEventListener("play", () => {
-      isPlayingState = true;
-      refreshMusicChip();
-    });
-    bgMusic.addEventListener("pause", () => {
-      isPlayingState = false;
-      refreshMusicChip();
-    });
-
-    function postYtCommand(funcName) {
-      const iframe = document.getElementById("ytFramePlayer");
-      if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage(JSON.stringify({
-          event: "command",
-          func: funcName,
-          args: []
-        }), "*");
-      }
-    }
+    bgMusic.addEventListener("play", refreshMusicChip);
+    bgMusic.addEventListener("pause", refreshMusicChip);
 
     function startMusicOnTouch() {
       if (userPaused) return;
-      if (currentYtId) {
-        postYtCommand("unMute");
-        postYtCommand("playVideo");
-        isPlayingState = true;
-        refreshMusicChip();
-      } else if (bgMusic.src && bgMusic.paused) {
+      if (!bgMusic.getAttribute("src")) {
+        bgMusic.setAttribute("src", DEFAULT_MUSIC_LINK);
+      }
+      if (bgMusic.paused) {
         bgMusic.play().catch(() => {});
       }
     }
 
     function toggleMusicManual(e) {
       e.stopPropagation();
-      if (currentYtId) {
-        if (isPlayingState) {
-          userPaused = true;
-          postYtCommand("pauseVideo");
-          isPlayingState = false;
-        } else {
-          userPaused = false;
-          postYtCommand("unMute");
-          postYtCommand("playVideo");
-          isPlayingState = true;
-        }
-        refreshMusicChip();
+      if (!bgMusic.getAttribute("src")) {
+        bgMusic.setAttribute("src", DEFAULT_MUSIC_LINK);
+      }
+      if (bgMusic.paused) {
+        userPaused = false;
+        bgMusic.play().catch(() => {});
       } else {
-        if (bgMusic.paused) {
-          userPaused = false;
-          bgMusic.play().catch(() => {});
-        } else {
-          userPaused = true;
-          bgMusic.pause();
-        }
+        userPaused = true;
+        bgMusic.pause();
       }
     }
 
@@ -820,7 +757,15 @@
       detailsBox.textContent = detailsTxt;
       detailsBox.style.display = detailsTxt.trim() ? "block" : "none";
 
-      setupMusicSource(d.musicUrl || DEFAULT_MUSIC_LINK);
+      const nextAudio = normalizeAudioUrl(d.musicUrl || DEFAULT_MUSIC_LINK);
+      if (bgMusic.getAttribute("src") !== nextAudio) {
+        const wasPlaying = !bgMusic.paused;
+        bgMusic.setAttribute("src", nextAudio);
+        bgMusic.load();
+        if (wasPlaying && !userPaused) {
+          bgMusic.play().catch(() => {});
+        }
+      }
     }
 
     // รีวิว
